@@ -1,0 +1,6 @@
+out/
+out-test/
+data/
+sources.txt
+*.class
+

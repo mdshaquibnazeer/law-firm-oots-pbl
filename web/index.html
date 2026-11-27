@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BRIEF — Multi-Firm Legal Practice Management</title>
+  <meta name="description" content="BRIEF - Enterprise multi-firm legal practice management system with Super Admin, Firm Admins, Lawyers, and Clients">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --bg-warm: #f4ece4;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-elevated: rgba(255, 255, 255, 0.88);
+      --surface-hover: rgba(255, 255, 255, 0.96);
+      --border: rgba(120, 80, 45, 0.13);
+      --border-accent: rgba(139, 90, 43, 0.28);
+      --border-glass: rgba(255, 255, 255, 0.75);
+      --primary: #6e3f19;
+      --primary-hover: #542e10;
+      --primary-glow: rgba(110, 63, 25, 0.18);
+      --brown-warm: #8c532b;
+      --brown-cognac: #a86532;
+      --brown-amber: #b47b48;
+      --brown-subtle: #ecdacf;
+      --brown-card: rgba(236, 218, 207, 0.45);
+      --accent-emerald: #15803d;
+      --accent-rose: #be123c;
+      --accent-amber: #b45309;
+      --accent-blue: #1d4ed8;
+      --text: #28190e;
+      --text-muted: #685141;
+      --text-dim: #968070;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 4px 12px rgba(110,63,25,0.04);
+      --shadow: 0 10px 30px -8px rgba(110,63,25,0.08), 0 2px 6px -1px rgba(110,63,25,0.03);
+      --shadow-lg: 0 22px 48px -12px rgba(90,48,16,0.18);
+      --glass-inset: inset 0 1px 0 rgba(255,255,255,0.9);
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 12%, rgba(139,90,43,0.07) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(184,134,11,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 40%, rgba(255,255,255,0.5) 0%, transparent 100%);
+      background-attachment: fixed;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d6c4b4; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #bba492; }
+
+    /* ─── Glass Cards ─── */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow), var(--glass-inset);
+    }
+    .glass-elevated {
+      background: var(--surface-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg), var(--glass-inset);
+    }
+
+    /* ─── Header ─── */
+    .header {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+      padding: 0.75rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      box-shadow: 0 4px 20px -2px rgba(110,63,25,0.04);
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--text); }
+    .brand-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--primary), var(--brown-cognac)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 10px var(--primary-glow); }
+    .brand-text { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; }
+    .brand-sub { font-size: 0.7rem; color: var(--text-dim); font-weight: 500; display: block; line-height: 1; }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .user-badge { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); background: var(--brown-subtle); font-size: 0.78rem; font-weight: 600; color: var(--primary); }
+    .user-badge .role-tag { background: var(--primary); color: #fff; padding: 0.12rem 0.5rem; border-radius: 5px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.03em; }
+    .notif-btn { position: relative; background: none; border: none; cursor: pointer; font-size: 1.25rem; padding: 0.35rem 0.55rem; border-radius: var(--radius-sm); transition: background 0.2s; }
+    .notif-btn:hover { background: var(--brown-subtle); }
+    .notif-badge { position: absolute; top: 2px; right: 2px; background: var(--accent-rose); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 0 0.4rem; border-radius: 999px; min-width: 17px; text-align: center; line-height: 17px; }
+
+    /* ─── Buttons ─── */
+    .btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.1rem; border-radius: var(--radius-sm); font-family: var(--font); font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--brown-warm)); color: #fff; box-shadow: 0 4px 14px var(--primary-glow); }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--primary-hover), var(--primary)); transform: translateY(-1px); box-shadow: 0 6px 20px var(--primary-glow); }
+    .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-accent); }
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--bg-warm); color: var(--text); }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.75rem; }
+    .btn-danger { background: var(--accent-rose); color: #fff; }
+    .btn-danger:hover { background: #9f1239; }
+    .btn-success { background: var(--accent-emerald); color: #fff; }
+    .btn-success:hover { background: #166534; }
+
+    /* ─── Layout ─── */
+    .app-layout { display: flex; min-height: calc(100vh - 58px); }
+    .sidebar { width: 230px; padding: 1.25rem 0.85rem; border-right: 1px solid var(--border); background: rgba(255,255,255,0.55); backdrop-filter: blur(14px); flex-shrink: 0; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.18s; border: none; background: none; text-align: left; width: 100%; }
+    .nav-item:hover { background: var(--brown-subtle); color: var(--text); }
+    .nav-item.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px var(--primary-glow); }
+    .nav-section { font-size: 0.65rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.09em; padding: 0.85rem 0.85rem 0.35rem; }
+    .main-content { flex: 1; padding: 1.75rem; min-width: 0; }
+
+    /* ─── Form Elements ─── */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .form-input { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font); font-size: 0.85rem; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); transition: all 0.2s; color: var(--text); }
+    .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+    .form-input::placeholder { color: var(--text-dim); }
+    select.form-input { cursor: pointer; }
+    textarea.form-input { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ─── Cards & Stats ─── */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { padding: 1.25rem; border-radius: var(--radius-md); }
+    .stat-card .stat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 0.65rem; }
+    .stat-card .stat-value { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.04em; }
+    .stat-card .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem; }
+
+    /* ─── Table ─── */
+    .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .data-table th { font-size: 0.7rem; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.07em; padding: 0.75rem 0.95rem; text-align: left; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.4); }
+    .data-table td { padding: 0.75rem 0.95rem; font-size: 0.83rem; border-bottom: 1px solid rgba(120,80,45,0.06); vertical-align: middle; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.5); }
+    .data-table .actions { display: flex; gap: 0.4rem; }
+
+    /* ─── Status Badges ─── */
+    .badge { display: inline-flex; align-items: center; padding: 0.18rem 0.6rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fce7f3; color: #9f1239; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-neutral { background: var(--brown-subtle); color: var(--primary); }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    /* ─── Login Screen ─── */
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: var(--bg); background-image: radial-gradient(circle at 25% 20%, rgba(139,90,43,0.09) 0%, transparent 50%), radial-gradient(circle at 75% 80%, rgba(184,134,11,0.08) 0%, transparent 50%); }
+    .login-container { width: 100%; max-width: 580px; }
+    .login-card { padding: 2.25rem; }
+    .login-brand { text-align: center; margin-bottom: 1.75rem; }
+    .login-brand .brand-icon { width: 56px; height: 56px; font-size: 1.4rem; margin: 0 auto 0.75rem; }
+    .login-brand h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.04em; }
+    .login-brand p { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .login-tabs { display: flex; gap: 0.25rem; margin-bottom: 1.5rem; background: var(--bg-warm); border-radius: var(--radius-sm); padding: 0.25rem; }
+    .login-tab { flex: 1; padding: 0.55rem 0.4rem; text-align: center; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; border: none; background: none; color: var(--text-muted); transition: all 0.2s; }
+    .login-tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+    .error-msg { background: #fef2f2; color: #991b1b; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); font-size: 0.82rem; margin-bottom: 1rem; border: 1px solid #fecaca; }
+    .success-msg { background: #f0fdf4; color: #166534; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); font-size: 0.82rem; margin-bottom: 1rem; border: 1px solid #bbf7d0; }
+
+    /* ─── Quick Demo Login Cards ─── */
+    .quick-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.25rem; }
+    .quick-card { padding: 0.75rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.7); cursor: pointer; transition: all 0.2s; text-align: left; }
+    .quick-card:hover { background: var(--surface-hover); border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .quick-card .quick-role { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--brown-cognac); }
+    .quick-card .quick-name { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .quick-card .quick-email { font-size: 0.68rem; color: var(--text-dim); font-family: var(--mono); }
+
+    /* ─── Modal ─── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(40,25,14,0.45); backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 2rem; animation: fadeIn 0.2s; }
+    .modal { width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 2rem; animation: slideUp 0.25s; }
+    .modal h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 1.25rem; }
+    .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+    /* ─── Notification Panel ─── */
+    .notif-panel { position: fixed; top: 58px; right: 0; width: 390px; max-height: calc(100vh - 58px); overflow-y: auto; z-index: 90; border-left: 1px solid var(--border); box-shadow: var(--shadow-lg); animation: slideRight 0.25s; }
+    .notif-panel h3 { padding: 1rem 1.25rem; font-size: 0.95rem; font-weight: 800; border-bottom: 1px solid var(--border); }
+    .notif-item { padding: 0.85rem 1.25rem; border-bottom: 1px solid rgba(120,80,45,0.06); cursor: pointer; transition: background 0.15s; }
+    .notif-item:hover { background: rgba(255,255,255,0.5); }
+    .notif-item.unread { border-left: 3px solid var(--primary); background: rgba(236,218,207,0.25); }
+    .notif-item .notif-text { font-size: 0.82rem; line-height: 1.4; }
+    .notif-item .notif-time { font-size: 0.68rem; color: var(--text-dim); margin-top: 0.3rem; }
+    .notif-empty { padding: 2rem; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
+
+    /* ─── Page Header ─── */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+    .page-header h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; }
+    .page-header .page-desc { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
+    .toolbar { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .search-input { padding: 0.55rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font); font-size: 0.82rem; background: rgba(255,255,255,0.85); min-width: 240px; }
+    .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    /* ─── Firm Grid ─── */
+    .firm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; }
+    .firm-card { padding: 1.35rem; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; position: relative; }
+    .firm-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--border-accent); }
+    .firm-card .firm-name { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .firm-card .firm-spec { font-size: 0.76rem; color: var(--brown-cognac); font-weight: 700; margin-bottom: 0.5rem; }
+    .firm-card .firm-info { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+    .firm-card .firm-stats { display: flex; gap: 0.9rem; margin-top: 0.85rem; font-size: 0.75rem; font-weight: 600; padding-top: 0.65rem; border-top: 1px solid rgba(120,80,45,0.08); }
+    .firm-card .firm-stats span { display: flex; align-items: center; gap: 0.3rem; }
+
+    /* ─── Breakdown Bar Chart ─── */
+    .chart-bar-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem; font-size: 0.8rem; }
+    .chart-bar-label { width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .chart-bar-track { flex: 1; height: 10px; background: rgba(120,80,45,0.08); border-radius: 999px; overflow: hidden; }
+    .chart-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brown-cognac), var(--primary)); }
+    .chart-bar-val { width: 40px; text-align: right; font-weight: 700; font-family: var(--mono); }
+
+    /* ─── Credential Cards ─── */
+    .cred-card { padding: 0.85rem 1rem; background: rgba(110,63,25,0.04); border-radius: var(--radius-sm); margin-bottom: 0.5rem; border: 1px solid rgba(120,80,45,0.08); }
+    .cred-card .cred-title { font-size: 0.82rem; font-weight: 700; }
+    .cred-card .cred-info { font-size: 0.74rem; color: var(--text-muted); font-family: var(--mono); margin-top: 0.2rem; }
+
+    /* ─── Animations ─── */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .main-content { padding: 1rem; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .firm-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .quick-pick-grid { grid-template-columns: 1fr; }
+    }
+
+    .hidden { display: none !important; }
+    .loading { text-align: center; padding: 3rem; color: var(--text-dim); }
+    .empty-state { text-align: center; padding: 3rem; color: var(--text-dim); }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .empty-state h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-muted); }
+    .empty-state p { font-size: 0.82rem; margin-top: 0.3rem; }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ───────────────────────────────────────────────
+// BRIEF - Multi-Firm Legal Practice Management
+// Pure Vanilla JS SPA with REST API
+// ───────────────────────────────────────────────
+
+const API = '';
+let state = {
+  user: null,
+  page: 'dashboard',
+  notifications: [],
+  notifOpen: false,
+  firms: [],
+  allUsers: []
+};
+
+async function api(path, body) {
+  const opts = { headers: { 'Content-Type': 'application/json' } };
+  if (body !== undefined) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
+  const r = await fetch(API + path, opts);
+  const json = await r.json();
+  if (!r.ok || json.error) throw new Error(json.error || 'Request failed');
+  return json.data;
+}
+
+// ─── Boot ───
+async function boot() {
+  try {
+    const status = await api('/api/status');
+    if (!status.hasUsers) { renderSetup(); return; }
+    if (status.user) { state.user = status.user; renderApp(); return; }
+    renderLogin();
+  } catch (e) {
+    renderLogin();
+  }
+}
+
+// ─── Render: Initial Setup (Fallback) ───
+function renderSetup() {
+  document.getElementById('app').innerHTML = `
+    <div class="login-screen">
+      <div class="login-container">
+        <div class="login-card glass-elevated">
+          <div class="login-brand">
+            <div class="brand-icon">B</div>
+            <h1>BRIEF</h1>
+            <p>Initialize Super Admin & 15 Law Firms</p>
+          </div>
+          <div id="setup-error"></div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input class="form-input" id="setup-name" value="Nazeer Shaquib">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input class="form-input" id="setup-email" type="email" value="nazeershaquib844@gmail.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input class="form-input" id="setup-pass" type="password" value="ABcd@1234">
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="doSetup()">Initialize System</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function doSetup() {
+  const name = document.getElementById('setup-name').value;
+  const email = document.getElementById('setup-email').value;
+  const password = document.getElementById('setup-pass').value;
+  try {
+    const admin = await api('/api/setup', { name, email, password });
+    state.user = admin;
+    await api('/api/seed', {});
+    const u = await api('/api/login', { email, password });
+    state.user = u;
+    renderApp();
+  } catch (e) {
+    document.getElementById('setup-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+// ─── Render: Login Screen ───
+let currentLoginTab = 'login';
+function renderLogin() {
+  const render = () => {
+    document.getElementById('app').innerHTML = `
+      <div class="login-screen">
+        <div class="login-container">
+          <div class="login-card glass-elevated">
+            <div class="login-brand">
+              <div class="brand-icon">B</div>
+              <h1>BRIEF</h1>
+              <p>Multi-Firm Legal Practice Management</p>
+            </div>
+            <div class="login-tabs">
+              <button class="login-tab ${currentLoginTab==='login'?'active':''}" onclick="setLoginTab('login')">Sign In</button>
+              <button class="login-tab ${currentLoginTab==='register-firm'?'active':''}" onclick="setLoginTab('register-firm')">Register Firm</button>
+              <button class="login-tab ${currentLoginTab==='register-lawyer'?'active':''}" onclick="setLoginTab('register-lawyer')">Register Lawyer</button>
+              <button class="login-tab ${currentLoginTab==='register-client'?'active':''}" onclick="setLoginTab('register-client')">Register Client</button>
+            </div>
+            <div id="login-error"></div>
+            <div id="login-success"></div>
+            <div id="login-form">${getLoginForm(currentLoginTab)}</div>
+          </div>
+        </div>
+      </div>`;
+  };
+  render();
+}
+
+async function setLoginTab(tab) {
+  currentLoginTab = tab;
+  renderLogin();
+  if (tab === 'register-lawyer' || tab === 'register-client') {
+    try {
+      const firms = await api('/api/firms');
+      const sel = document.getElementById(tab === 'register-lawyer' ? 'rl-firm' : 'rc-firm');
+      if (sel) {
+        sel.innerHTML = '<option value="">-- Choose a Law Firm --</option>' +
+          firms.map(f => `<option value="${f.id}">${f.name} — ${f.specialization || 'General Practice'}</option>`).join('');
+      }
+    } catch(e) {}
+  }
+}
+
+function getLoginForm(tab) {
+  if (tab === 'login') return `
+    <div class="form-group"><label>Email Address</label><input class="form-input" id="login-email" type="email" placeholder="e.g. nazeershaquib844@gmail.com" value="nazeershaquib844@gmail.com"></div>
+    <div class="form-group"><label>Password</label><input class="form-input" id="login-pass" type="password" placeholder="Password" value="ABcd@1234" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="doLogin()">Sign In</button>
+
+    <div style="margin-top:1.5rem">
+      <div style="font-size:0.74rem;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">🚀 Instant 1-Click Demo Accounts</div>
+      <div class="quick-pick-grid">
+        <div class="quick-card" onclick="quickFill('nazeershaquib844@gmail.com','ABcd@1234')">
+          <div class="quick-role">🔴 Super Admin</div>
+          <div class="quick-name">Nazeer Shaquib</div>
+          <div class="quick-email">nazeershaquib844@gmail.com</div>
+        </div>
+        <div class="quick-card" onclick="quickFill('rajesh@sharmalaw.in','Admin@1234')">
+          <div class="quick-role">🏢 Firm Admin</div>
+          <div class="quick-name">Sharma & Associates</div>
+          <div class="quick-email">rajesh@sharmalaw.in</div>
+        </div>
+        <div class="quick-card" onclick="quickFill('vikram@sharmalaw.in','Lawyer@1234')">
+          <div class="quick-role">⚖️ Approved Lawyer</div>
+          <div class="quick-name">Adv. Vikram Mehta</div>
+          <div class="quick-email">vikram@sharmalaw.in</div>
+        </div>
+        <div class="quick-card" onclick="quickFill('arishta.s@gmail.com','Client@1234')">
+          <div class="quick-role">👤 Client Account</div>
+          <div class="quick-name">Dr. Arishta Saxena</div>
+          <div class="quick-email">arishta.s@gmail.com</div>
+        </div>
+      </div>
+    </div>`;
+
+  if (tab === 'register-firm') return `
+    <div class="form-row">
+      <div class="form-group"><label>Law Firm Name</label><input class="form-input" id="rf-firmName" placeholder="e.g. Apex Legal Chambers"></div>
+      <div class="form-group"><label>Specialization</label><input class="form-input" id="rf-spec" placeholder="e.g. Corporate, Criminal"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Firm Official Email</label><input class="form-input" id="rf-firmEmail" type="email" placeholder="info@firm.in"></div>
+      <div class="form-group"><label>Firm Phone</label><input class="form-input" id="rf-phone" placeholder="+91 ..."></div>
+    </div>
+    <div class="form-group"><label>Office Address</label><input class="form-input" id="rf-address" placeholder="Court Road, City"></div>
+    <div class="nav-section" style="padding:0.75rem 0 0.35rem">Administrator Account</div>
+    <div class="form-row">
+      <div class="form-group"><label>Admin Full Name</label><input class="form-input" id="rf-adminName" placeholder="Senior Managing Partner"></div>
+      <div class="form-group"><label>Admin Login Email</label><input class="form-input" id="rf-adminEmail" type="email" placeholder="admin@firm.in"></div>
+    </div>
+    <div class="form-group"><label>Admin Password (8+ chars)</label><input class="form-input" id="rf-pass" type="password" placeholder="Secure Password"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="doRegisterFirm()">Register Law Firm & Admin Account</button>`;
+
+  if (tab === 'register-lawyer') return `
+    <div class="form-group"><label>Select Law Firm to Join</label><select class="form-input" id="rl-firm"><option value="">Loading firms...</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input class="form-input" id="rl-name" placeholder="Adv. Full Name"></div>
+      <div class="form-group"><label>Email Address</label><input class="form-input" id="rl-email" type="email" placeholder="lawyer@firm.in"></div>
+    </div>
+    <div class="form-group"><label>Password (8+ chars)</label><input class="form-input" id="rl-pass" type="password" placeholder="Password"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="doRegisterLawyer()">Submit Lawyer Registration</button>
+    <div style="font-size:0.75rem;color:var(--text-dim);margin-top:0.85rem;text-align:center">
+      ⏳ <em>Note: Your registration will be sent to the firm admin for approval. Only approved lawyers can log in.</em>
+    </div>`;
+
+  if (tab === 'register-client') return `
+    <div class="form-group"><label>Select Law Firm</label><select class="form-input" id="rc-firm"><option value="">Loading firms...</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Client Full Name</label><input class="form-input" id="rc-name" placeholder="Individual or Company Name"></div>
+      <div class="form-group"><label>Email Address</label><input class="form-input" id="rc-email" type="email" placeholder="client@example.com"></div>
+    </div>
+    <div class="form-group"><label>Password (8+ chars)</label><input class="form-input" id="rc-pass" type="password" placeholder="Password"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="doRegisterClient()">Create Client Account</button>`;
+  return '';
+}
+
+function quickFill(email, pass) {
+  const e = document.getElementById('login-email');
+  const p = document.getElementById('login-pass');
+  if (e && p) { e.value = email; p.value = pass; doLogin(); }
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-pass').value;
+  try {
+    const u = await api('/api/login', { email, password });
+    state.user = u;
+    renderApp();
+  } catch (e) {
+    document.getElementById('login-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+async function doRegisterFirm() {
+  try {
+    await api('/api/register-firm', {
+      firmName: document.getElementById('rf-firmName').value,
+      address: document.getElementById('rf-address').value,
+      phone: document.getElementById('rf-phone').value,
+      firmEmail: document.getElementById('rf-firmEmail').value,
+      specialization: document.getElementById('rf-spec').value,
+      adminName: document.getElementById('rf-adminName').value,
+      adminEmail: document.getElementById('rf-adminEmail').value,
+      password: document.getElementById('rf-pass').value
+    });
+    document.getElementById('login-success').innerHTML = `<div class="success-msg">Law Firm & Admin account registered successfully! You can now sign in.</div>`;
+    document.getElementById('login-error').innerHTML = '';
+  } catch (e) { document.getElementById('login-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+async function doRegisterLawyer() {
+  try {
+    await api('/api/register-lawyer', {
+      name: document.getElementById('rl-name').value,
+      email: document.getElementById('rl-email').value,
+      password: document.getElementById('rl-pass').value,
+      firmId: document.getElementById('rl-firm').value
+    });
+    document.getElementById('login-success').innerHTML = `<div class="success-msg">Registration submitted! The firm administrator has received your request and will approve your access.</div>`;
+    document.getElementById('login-error').innerHTML = '';
+  } catch (e) { document.getElementById('login-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+async function doRegisterClient() {
+  try {
+    await api('/api/register-client', {
+      name: document.getElementById('rc-name').value,
+      email: document.getElementById('rc-email').value,
+      password: document.getElementById('rc-pass').value,
+      firmId: document.getElementById('rc-firm').value
+    });
+    document.getElementById('login-success').innerHTML = `<div class="success-msg">Client account created! You can now sign in to register cases and schedule appointments.</div>`;
+    document.getElementById('login-error').innerHTML = '';
+  } catch (e) { document.getElementById('login-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+// ─── Main Application Render ───
+function renderApp() {
+  const u = state.user;
+  const role = u.role;
+  const isSuperAdmin = role === 'SUPER_ADMIN';
+  const isFirmAdmin = role === 'FIRM_ADMIN' || role === 'ADMINISTRATOR';
+  const isLawyer = role === 'LAWYER';
+  const isClient = role === 'CLIENT';
+
+  const navItems = [];
+  navItems.push({ id: 'dashboard', icon: '📊', label: 'Dashboard' });
+  if (isSuperAdmin) {
+    navItems.push({ id: 'firms', icon: '🏢', label: 'Law Firms' });
+    navItems.push({ id: 'all-users', icon: '👥', label: 'All Users' });
+    navItems.push({ id: 'approvals', icon: '✅', label: 'Approvals' });
+  }
+  if (isFirmAdmin) {
+    navItems.push({ id: 'approvals', icon: '✅', label: 'Approvals' });
+    navItems.push({ id: 'firm-lawyers', icon: '⚖️', label: 'Lawyers' });
+  }
+  if (isSuperAdmin || isFirmAdmin || isLawyer) {
+    navItems.push({ id: 'clients', icon: '👤', label: 'Clients' });
+    navItems.push({ id: 'cases', icon: '📁', label: 'Cases' });
+    navItems.push({ id: 'appointments', icon: '📅', label: 'Appointments' });
+  }
+  if (isClient) {
+    navItems.push({ id: 'my-cases', icon: '📁', label: 'My Cases' });
+    navItems.push({ id: 'my-appointments', icon: '📅', label: 'My Appointments' });
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="header">
+      <a class="brand" href="#" onclick="navigate('dashboard')">
+        <div class="brand-icon">B</div>
+        <div>
+          <span class="brand-text">BRIEF</span>
+          <span class="brand-sub">Multi-Firm Legal Practice Management</span>
+        </div>
+      </a>
+      <div class="header-right">
+        <button class="notif-btn" onclick="toggleNotifications()" title="Notifications">
+          🔔<span class="notif-badge" id="notif-count" style="display:none">0</span>
+        </button>
+        <div class="user-badge">
+          <span>${u.fullName}</span>
+          <span class="role-tag">${u.role.replace('_',' ')}</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+    <div class="app-layout">
+      <div class="sidebar">
+        <div class="sidebar-nav">
+          <div class="nav-section">Navigation</div>
+          ${navItems.map(n => `<button class="nav-item ${state.page===n.id?'active':''}" onclick="navigate('${n.id}')">${n.icon} ${n.label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="main-content" id="page-content">
+        <div class="loading">Loading...</div>
+      </div>
+    </div>
+    <div id="notif-panel-container"></div>
+    <div id="modal-container"></div>`;
+
+  loadNotifications();
+  loadPage(state.page);
+}
+
+function navigate(page) { state.page = page; renderApp(); }
+
+async function doLogout() {
+  try { await api('/api/logout', {}); } catch(e){}
+  state.user = null; state.page = 'dashboard';
+  renderLogin();
+}
+
+// ─── Notifications ───
+async function loadNotifications() {
+  try {
+    state.notifications = await api('/api/notifications');
+    const unread = state.notifications.filter(n => !n.read).length;
+    const badge = document.getElementById('notif-count');
+    if (badge) {
+      if (unread > 0) { badge.textContent = unread; badge.style.display = ''; }
+      else { badge.style.display = 'none'; }
+    }
+  } catch(e) {}
+}
+
+function toggleNotifications() {
+  state.notifOpen = !state.notifOpen;
+  const container = document.getElementById('notif-panel-container');
+  if (!state.notifOpen) { container.innerHTML = ''; return; }
+  const notifs = state.notifications;
+  container.innerHTML = `
+    <div class="notif-panel glass-elevated">
+      <h3>🔔 Notifications</h3>
+      ${notifs.length === 0 ? '<div class="notif-empty">No notifications yet</div>' :
+        notifs.map(n => `
+          <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead('${n.id}')">
+            <div class="notif-text">${n.message}</div>
+            <div class="notif-time">${formatDateTime(n.createdAt)}</div>
+          </div>`).join('')}
+    </div>`;
+}
+
+async function markNotifRead(id) {
+  try { await api('/api/notifications/read', { id }); loadNotifications(); } catch(e) {}
+}
+
+// ─── Page Router ───
+async function loadPage(page) {
+  const el = document.getElementById('page-content');
+  if (!el) return;
+  try {
+    switch(page) {
+      case 'dashboard': await renderDashboard(el); break;
+      case 'firms': await renderFirms(el); break;
+      case 'all-users': case 'users': await renderUsers(el); break;
+      case 'approvals': await renderApprovals(el); break;
+      case 'firm-lawyers': await renderFirmLawyers(el); break;
+      case 'clients': await renderClients(el); break;
+      case 'cases': case 'my-cases': await renderCases(el); break;
+      case 'appointments': case 'my-appointments': await renderAppointments(el); break;
+      default: el.innerHTML = '<div class="empty-state"><div class="empty-icon">📄</div><h3>Page not found</h3></div>';
+    }
+  } catch (e) { el.innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+// ─── Dashboard ───
+async function renderDashboard(el) {
+  const d = await api('/api/dashboard');
+  const u = state.user;
+  const isSA = u.role === 'SUPER_ADMIN';
+  const totalCases = Object.values(d.casesByStatus).reduce((a,b)=>a+b,0);
+
+  let extraSections = '';
+
+  if (isSA) {
+    // Super Admin breakdowns
+    const casesPerAdminEntries = Object.entries(d.casesPerAdmin || {});
+    const maxCases = Math.max(...casesPerAdminEntries.map(e => e[1]), 1);
+
+    const lawyersPerFirmEntries = Object.entries(d.lawyersPerFirm || {});
+    const maxLawyers = Math.max(...lawyersPerFirmEntries.map(e => e[1]), 1);
+
+    extraSections = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem">
+        <div class="glass" style="padding:1.35rem">
+          <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:1rem">🏢 Cases per Firm / Administrator</h3>
+          ${casesPerAdminEntries.length === 0 ? '<div class="empty-state" style="padding:1rem"><p>No firm cases registered</p></div>' :
+            casesPerAdminEntries.map(([admin, cnt]) => `
+              <div class="chart-bar-row">
+                <span class="chart-bar-label" title="${admin}">${admin}</span>
+                <div class="chart-bar-track">
+                  <div class="chart-bar-fill" style="width:${Math.round((cnt/maxCases)*100)}%"></div>
+                </div>
+                <span class="chart-bar-val">${cnt}</span>
+              </div>`).join('')}
+        </div>
+        <div class="glass" style="padding:1.35rem">
+          <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:1rem">⚖️ Lawyers per Firm</h3>
+          ${lawyersPerFirmEntries.length === 0 ? '<div class="empty-state" style="padding:1rem"><p>No lawyers registered</p></div>' :
+            lawyersPerFirmEntries.map(([firm, cnt]) => `
+              <div class="chart-bar-row">
+                <span class="chart-bar-label" title="${firm}">${firm}</span>
+                <div class="chart-bar-track">
+                  <div class="chart-bar-fill" style="width:${Math.round((cnt/maxLawyers)*100)}%;background:linear-gradient(90deg,#8c532b,#15803d)"></div>
+                </div>
+                <span class="chart-bar-val">${cnt}</span>
+              </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="glass" style="padding:1.35rem;margin-top:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem">
+          <h3 style="font-size:0.95rem;font-weight:800">⏳ New Lawyer Registrations Awaiting Approval</h3>
+          <span class="badge badge-warning">${(d.newLawyerRegistrations||[]).length} pending</span>
+        </div>
+        ${(d.newLawyerRegistrations||[]).length === 0 ?
+          '<div class="empty-state" style="padding:1rem"><p>No lawyer registrations currently pending approval</p></div>' :
+          `<table class="data-table">
+            <thead><tr><th>Applicant Name</th><th>Email</th><th>Target Firm</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              ${d.newLawyerRegistrations.map(r => `
+                <tr>
+                  <td style="font-weight:700">${r.name}</td>
+                  <td style="font-size:0.78rem;font-family:var(--mono)">${r.email}</td>
+                  <td><span class="badge badge-neutral">${r.firmName}</span></td>
+                  <td style="font-size:0.75rem">${formatDateTime(r.createdAt)}</td>
+                  <td class="actions">
+                    <button class="btn btn-sm btn-success" onclick="approveLawyer('${r.id}')">✓ Approve</button>
+                    <button class="btn btn-sm btn-danger" onclick="rejectLawyer('${r.id}')">✗ Reject</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`}
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="page-desc">Overview for ${u.fullName} (${u.role.replace('_',' ')})</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8">👤</div>
+        <div class="stat-value">${d.activeClients}</div>
+        <div class="stat-label">Active Clients</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#fef3c7;color:#b45309">📁</div>
+        <div class="stat-value">${totalCases}</div>
+        <div class="stat-label">Total Cases</div>
+      </div>
+      ${isSA ? `
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#ecdacf;color:#6e3f19">🏢</div>
+        <div class="stat-value">${d.totalFirms}</div>
+        <div class="stat-label">Law Firms</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#dcfce7;color:#15803d">⚖️</div>
+        <div class="stat-value">${d.totalLawyers}</div>
+        <div class="stat-label">Active Lawyers</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#fce7f3;color:#be123c">⏳</div>
+        <div class="stat-value">${d.pendingApprovals}</div>
+        <div class="stat-label">Pending Approvals</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#e0e7ff;color:#4338ca">👥</div>
+        <div class="stat-value">${d.totalUsers}</div>
+        <div class="stat-label">Total Users</div>
+      </div>` : `
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#dcfce7;color:#15803d">⚖️</div>
+        <div class="stat-value">${d.totalLawyers}</div>
+        <div class="stat-label">Lawyers</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon" style="background:#fce7f3;color:#be123c">⏳</div>
+        <div class="stat-value">${d.pendingApprovals}</div>
+        <div class="stat-label">Pending Approval</div>
+      </div>`}
+    </div>
+
+    ${extraSections}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.25rem">
+      <div class="glass" style="padding:1.35rem">
+        <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:0.85rem">📅 Upcoming Appointments</h3>
+        ${d.upcoming.length === 0 ? '<div class="empty-state" style="padding:1.5rem"><p>No upcoming appointments</p></div>' :
+          d.upcoming.map(a => `
+            <div style="padding:0.6rem 0;border-bottom:1px solid rgba(120,80,45,0.06)">
+              <div style="font-size:0.85rem;font-weight:700">${a.title}</div>
+              <div style="font-size:0.75rem;color:var(--text-dim);margin-top:0.15rem">${formatDateTime(a.start)} • ${a.lawyerName || 'Unassigned'} • Client: ${a.clientName}</div>
+            </div>`).join('')}
+      </div>
+      <div class="glass" style="padding:1.35rem">
+        <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:0.85rem">📁 Cases by Status</h3>
+        ${Object.entries(d.casesByStatus).map(([s,c]) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0;border-bottom:1px solid rgba(120,80,45,0.06)">
+            <span class="badge badge-${statusBadge(s)}">${s.replace('_',' ')}</span>
+            <span style="font-weight:800;font-size:0.9rem">${c}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ─── Firms Page (Super Admin) ───
+async function renderFirms(el) {
+  const firms = await api('/api/firms');
+  state.firms = firms;
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>🏢 Law Firms</h1>
+        <div class="page-desc">${firms.length} Registered Law Firms — Full Administrative Control</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('add-firm')">+ Register New Law Firm</button>
+    </div>
+
+    <div class="toolbar">
+      <input class="search-input" id="firm-search" placeholder="Search firms by name, city, specialization..." oninput="filterFirms(this.value)">
+    </div>
+
+    <div class="firm-grid" id="firm-grid-container">
+      ${renderFirmCards(firms)}
+    </div>
+
+    <div style="margin-top:2.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <h3 style="font-size:1.05rem;font-weight:800">📋 All 15 Law Firm Admin Credentials</h3>
+        <span style="font-size:0.75rem;color:var(--text-dim)">Default Password for all sample admins: <code style="font-family:var(--mono);background:var(--brown-subtle);padding:0.15rem 0.4rem;border-radius:4px">Admin@1234</code></span>
+      </div>
+      <div class="glass" style="padding:1rem;max-height:420px;overflow-y:auto">
+        <table class="data-table">
+          <thead><tr><th>Firm Name</th><th>Location</th><th>Admin Name</th><th>Admin Email</th><th>Password</th></tr></thead>
+          <tbody>
+            ${firms.map(f => `<tr>
+              <td style="font-weight:700">${f.name}</td>
+              <td style="font-size:0.78rem;color:var(--text-muted)">${f.address || '-'}</td>
+              <td>${f.adminName}</td>
+              <td style="font-family:var(--mono);font-size:0.78rem">${f.email || (f.adminName ? f.adminName.toLowerCase().split(' ').pop() + '@firm.in' : '-')}</td>
+              <td style="font-family:var(--mono);font-size:0.78rem;font-weight:700">Admin@1234</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderFirmCards(firms) {
+  if (firms.length === 0) return '<div class="empty-state" style="grid-column:1/-1"><p>No firms match search</p></div>';
+  return firms.map(f => `
+    <div class="firm-card glass" onclick="showFirmDetail('${f.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="firm-name">${f.name}</div>
+        <span class="badge ${f.active?'badge-success':'badge-danger'}">${f.active?'Active':'Inactive'}</span>
+      </div>
+      <div class="firm-spec">⚖️ ${f.specialization || 'General Practice'}</div>
+      <div class="firm-info">📍 ${f.address || 'Address unlisted'}</div>
+      <div class="firm-info" style="margin-top:0.2rem">📧 ${f.email || '-'} • 📞 ${f.phone || '-'}</div>
+      <div class="firm-stats">
+        <span>👤 Admin: <strong>${f.adminName}</strong></span>
+        <span>⚖️ ${f.approvedLawyerCount} lawyers</span>
+        ${f.pendingLawyerCount > 0 ? `<span style="color:var(--accent-amber);font-weight:800">⏳ ${f.pendingLawyerCount} pending</span>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function filterFirms(q) {
+  const query = (q || '').toLowerCase();
+  const filtered = state.firms.filter(f =>
+    f.name.toLowerCase().includes(query) ||
+    (f.address && f.address.toLowerCase().includes(query)) ||
+    (f.specialization && f.specialization.toLowerCase().includes(query)) ||
+    (f.adminName && f.adminName.toLowerCase().includes(query))
+  );
+  document.getElementById('firm-grid-container').innerHTML = renderFirmCards(filtered);
+}
+
+function showFirmDetail(firmId) {
+  const f = state.firms.find(x => x.id === firmId);
+  if (!f) return;
+  showModal('firm-detail', f);
+}
+
+// ─── Users Page ───
+async function renderUsers(el) {
+  const users = await api('/api/users');
+  state.allUsers = users;
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>👥 User Management</h1>
+        <div class="page-desc">${users.length} Registered Accounts across all roles</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('add-user')">+ Add User</button>
+    </div>
+    <div class="glass" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Firm</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${users.map(u => `<tr>
+            <td style="font-weight:700">${u.fullName}</td>
+            <td style="font-size:0.78rem;font-family:var(--mono)">${u.email}</td>
+            <td><span class="badge badge-${roleBadge(u.role)}">${u.role.replace('_',' ')}</span></td>
+            <td style="font-size:0.78rem">${u.firmName || '-'}</td>
+            <td>
+              ${u.approved ? '' : '<span class="badge badge-pending">Pending Approval</span> '}
+              <span class="badge ${u.active?'badge-success':'badge-danger'}">${u.active?'Active':'Disabled'}</span>
+            </td>
+            <td class="actions">
+              <button class="btn btn-sm btn-secondary" onclick="toggleUserActive('${u.id}',${!u.active})">${u.active?'Disable':'Enable'}</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+async function toggleUserActive(id, active) {
+  try { await api('/api/users/active', { id, active }); loadPage(state.page); } catch(e) { alert(e.message); }
+}
+
+// ─── Approvals Page ───
+async function renderApprovals(el) {
+  const pending = await api('/api/pending-lawyers');
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>✅ Pending Lawyer Approvals</h1>
+        <div class="page-desc">${pending.length} lawyers awaiting administrator review</div>
+      </div>
+    </div>
+    ${pending.length === 0 ? '<div class="empty-state glass"><div class="empty-icon">✨</div><h3>All Caught Up</h3><p>No lawyer registration requests are currently pending approval.</p></div>' : `
+    <div class="glass" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Applicant Name</th><th>Email</th><th>Firm</th><th>Action</th></tr></thead>
+        <tbody>
+          ${pending.map(u => `<tr>
+            <td style="font-weight:700">${u.fullName}</td>
+            <td style="font-size:0.8rem;font-family:var(--mono)">${u.email}</td>
+            <td><span class="badge badge-neutral">${u.firmName || '-'}</span></td>
+            <td class="actions">
+              <button class="btn btn-sm btn-success" onclick="approveLawyer('${u.id}')">✓ Approve</button>
+              <button class="btn btn-sm btn-danger" onclick="rejectLawyer('${u.id}')">✗ Reject</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+}
+
+async function approveLawyer(id) {
+  try {
+    await api('/api/approve-lawyer', { lawyerId: id });
+    loadPage(state.page);
+    loadNotifications();
+  } catch(e) { alert(e.message); }
+}
+
+async function rejectLawyer(id) {
+  if (!confirm('Reject this lawyer registration?')) return;
+  try {
+    await api('/api/reject-lawyer', { lawyerId: id });
+    loadPage(state.page);
+  } catch(e) { alert(e.message); }
+}
+
+// ─── Firm Lawyers Page (Firm Admin) ───
+async function renderFirmLawyers(el) {
+  const users = await api('/api/users');
+  const firmId = state.user.firmId;
+  const lawyers = users.filter(u => u.firmId === firmId && u.role === 'LAWYER' && u.approved);
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>⚖️ Firm Lawyers</h1>
+        <div class="page-desc">${lawyers.length} approved lawyers practicing in your firm</div>
+      </div>
+    </div>
+    ${lawyers.length === 0 ? '<div class="empty-state glass"><div class="empty-icon">⚖️</div><h3>No Lawyers Yet</h3><p>Lawyers who register under your firm and are approved will appear here.</p></div>' : `
+    <div class="glass" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+        <tbody>
+          ${lawyers.map(u => `<tr>
+            <td style="font-weight:700">${u.fullName}</td>
+            <td style="font-size:0.8rem;font-family:var(--mono)">${u.email}</td>
+            <td><span class="badge ${u.active?'badge-success':'badge-danger'}">${u.active?'Active':'Disabled'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+}
+
+// ─── Clients Page ───
+async function renderClients(el) {
+  const clients = await api('/api/clients');
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>👤 Clients</h1>
+        <div class="page-desc">${clients.length} active client profiles</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('add-client')">+ Add Client Record</button>
+    </div>
+    ${clients.length === 0 ? '<div class="empty-state glass"><div class="empty-icon">👤</div><h3>No Clients Found</h3></div>' : `
+    <div class="glass" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Client Name</th><th>Type</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${clients.map(c => `<tr>
+            <td style="font-weight:700">${c.fullName}</td>
+            <td><span class="badge badge-neutral">${c.type}</span></td>
+            <td style="font-size:0.8rem">${c.phone}</td>
+            <td style="font-size:0.8rem;color:var(--text-muted)">${c.email}</td>
+            <td><span class="badge ${c.isArchived?'badge-danger':'badge-success'}">${c.isArchived?'Archived':'Active'}</span></td>
+            <td class="actions">
+              <button class="btn btn-sm btn-secondary" onclick="showModal('edit-client',${JSON.stringify(c).replace(/"/g,'&quot;')})">Edit</button>
+              ${c.isArchived ?
+                `<button class="btn btn-sm btn-success" onclick="restoreClient('${c.id}')">Restore</button>` :
+                `<button class="btn btn-sm btn-ghost" onclick="archiveClient('${c.id}')">Archive</button>`}
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+}
+
+async function archiveClient(id) { try { await api('/api/clients/archive', {id}); loadPage(state.page); } catch(e) { alert(e.message); } }
+async function restoreClient(id) { try { await api('/api/clients/restore', {id}); loadPage(state.page); } catch(e) { alert(e.message); } }
+
+// ─── Cases Page ───
+async function renderCases(el) {
+  const cases = await api('/api/cases');
+  const isClient = state.user.role === 'CLIENT';
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>📁 ${isClient ? 'My Legal Cases' : 'Cases'}</h1>
+        <div class="page-desc">${cases.length} cases registered</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('add-case')">+ ${isClient ? 'File New Case' : 'New Case'}</button>
+    </div>
+    ${cases.length === 0 ? '<div class="empty-state glass"><div class="empty-icon">📁</div><h3>No Cases Found</h3><p>Click the button above to register a new legal matter.</p></div>' : `
+    <div class="glass" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Case Title</th><th>Client</th><th>Type</th><th>Assigned Lawyer</th><th>Status</th><th>Next Hearing</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${cases.map(c => `<tr>
+            <td style="font-weight:700;max-width:220px;overflow:hidden;text-overflow:ellipsis">${c.title}</td>
+            <td style="font-size:0.8rem">${c.clientName}</td>
+            <td style="font-size:0.8rem">${c.caseType||'-'}</td>
+            <td style="font-size:0.8rem;font-weight:600">${c.assignedLawyerName||'Unassigned'}</td>
+            <td><span class="badge badge-${statusBadge(c.status)}">${c.status.replace('_',' ')}</span></td>
+            <td style="font-size:0.8rem">${c.nextHearingDate||'-'}</td>
+            <td class="actions">
+              <button class="btn btn-sm btn-secondary" onclick='showModal("edit-case",${JSON.stringify(c).replace(/'/g,"&#39;")})'>View / Edit</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+}
+
+// ─── Appointments Page ───
+async function renderAppointments(el) {
+  const apps = await api('/api/appointments');
+  const isClient = state.user.role === 'CLIENT';
+  el.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>📅 ${isClient ? 'My Appointments' : 'Appointments & Hearings'}</h1>
+        <div class="page-desc">${apps.length} scheduled appointments</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('add-appointment')">+ Schedule Appointment</button>
+    </div>
+    ${apps.length === 0 ? '<div class="empty-state glass"><div class="empty-icon">📅</div><h3>No Appointments</h3><p>Book consultation or court appearance.</p></div>' : `
+    <div class="glass" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Appointment Title</th><th>Client</th><th>Lawyer</th><th>Date & Time</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${apps.map(a => `<tr>
+            <td style="font-weight:700">${a.title}</td>
+            <td style="font-size:0.8rem">${a.clientName}</td>
+            <td style="font-size:0.8rem;font-weight:600">${a.lawyerName||'-'}</td>
+            <td style="font-size:0.8rem">${formatDateTime(a.start)}</td>
+            <td><span class="badge badge-neutral">${a.type}</span></td>
+            <td><span class="badge badge-${statusBadge(a.status)}">${a.status}</span></td>
+            <td class="actions">
+              ${a.isActive ? `
+                <button class="btn btn-sm btn-success" onclick="completeAppointment('${a.id}')">Complete</button>
+                <button class="btn btn-sm btn-danger" onclick="cancelAppointment('${a.id}')">Cancel</button>
+              ` : ''}
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+}
+
+async function completeAppointment(id) { try { await api('/api/appointments/complete',{id}); loadPage(state.page); } catch(e) { alert(e.message); } }
+async function cancelAppointment(id) { try { await api('/api/appointments/cancel',{id}); loadPage(state.page); } catch(e) { alert(e.message); } }
+
+// ─── Modal System ───
+async function showModal(type, data) {
+  const container = document.getElementById('modal-container');
+  let content = '';
+
+  if (type === 'add-firm') {
+    content = `
+      <h2>🏢 Register New Law Firm</h2>
+      <div id="modal-error"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Law Firm Name</label><input class="form-input" id="mf-name" placeholder="Firm Name"></div>
+        <div class="form-group"><label>Specialization</label><input class="form-input" id="mf-spec" placeholder="Practice Area"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Firm Email</label><input class="form-input" id="mf-femail" type="email" placeholder="contact@firm.in"></div>
+        <div class="form-group"><label>Phone</label><input class="form-input" id="mf-phone" placeholder="Phone number"></div>
+      </div>
+      <div class="form-group"><label>Office Address</label><input class="form-input" id="mf-addr" placeholder="Full Address"></div>
+      <div class="nav-section" style="padding:0.75rem 0 0.35rem">Firm Administrator Account</div>
+      <div class="form-row">
+        <div class="form-group"><label>Admin Full Name</label><input class="form-input" id="mf-aname" placeholder="Admin Name"></div>
+        <div class="form-group"><label>Admin Email</label><input class="form-input" id="mf-aemail" type="email" placeholder="admin@firm.in"></div>
+      </div>
+      <div class="form-group"><label>Password (8+ chars)</label><input class="form-input" id="mf-pass" type="password" value="Admin@1234"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewFirm()">Register Firm</button>
+      </div>`;
+  }
+
+  if (type === 'firm-detail') {
+    const f = data;
+    content = `
+      <h2>🏢 ${f.name}</h2>
+      <div id="modal-error"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Firm Name</label><input class="form-input" id="ef-name" value="${f.name}"></div>
+        <div class="form-group"><label>Specialization</label><input class="form-input" id="ef-spec" value="${f.specialization||''}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Official Email</label><input class="form-input" id="ef-email" value="${f.email||''}"></div>
+        <div class="form-group"><label>Phone</label><input class="form-input" id="ef-phone" value="${f.phone||''}"></div>
+      </div>
+      <div class="form-group"><label>Address</label><input class="form-input" id="ef-address" value="${f.address||''}"></div>
+      <div style="background:var(--brown-card);padding:0.85rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:0.82rem">
+        <div>👤 Admin: <strong>${f.adminName}</strong></div>
+        <div style="margin-top:0.35rem">⚖️ <strong>${f.approvedLawyerCount}</strong> Approved Lawyers • ⏳ <strong>${f.pendingLawyerCount}</strong> Pending Approvals</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" onclick="deleteFirm('${f.id}')">Delete Firm</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="updateFirm('${f.id}')">Save Changes</button>
+      </div>`;
+  }
+
+  if (type === 'add-client' || type === 'edit-client') {
+    const isEdit = type === 'edit-client';
+    const c = data || {};
+    content = `
+      <h2>${isEdit ? 'Edit Client' : 'Add Client'}</h2>
+      <div id="modal-error"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input class="form-input" id="m-name" value="${c.fullName||''}"></div>
+        <div class="form-group"><label>Type</label><select class="form-input" id="m-type"><option value="INDIVIDUAL" ${c.type==='INDIVIDUAL'?'selected':''}>Individual</option><option value="BUSINESS" ${c.type==='BUSINESS'?'selected':''}>Business</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input class="form-input" id="m-phone" value="${c.phone||''}"></div>
+        <div class="form-group"><label>Email</label><input class="form-input" id="m-email" type="email" value="${c.email||''}"></div>
+      </div>
+      <div class="form-group"><label>Address</label><input class="form-input" id="m-address" value="${c.address||''}"></div>
+      <div class="form-group"><label>Notes</label><textarea class="form-input" id="m-notes">${c.notes||''}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveClient(${isEdit?"'"+c.id+"'":"null"})">${isEdit?'Update':'Save'} Client</button>
+      </div>`;
+  }
+
+  if (type === 'add-case' || type === 'edit-case') {
+    const isEdit = type === 'edit-case';
+    const c = data || {};
+    const clients = await api('/api/clients');
+    const users = await api('/api/users');
+    const lawyers = users.filter(u => u.isAssignable && u.approved);
+    const isClient = state.user.role === 'CLIENT';
+
+    content = `
+      <h2>${isEdit ? 'Edit Case' : (isClient ? 'File New Case' : 'New Case')}</h2>
+      <div id="modal-error"></div>
+      ${(!isEdit && !isClient) ? `
+        <div class="form-group"><label>Select Client</label><select class="form-input" id="m-clientId">${clients.map(cl=>`<option value="${cl.id}" ${c.clientId===cl.id?'selected':''}>${cl.fullName}</option>`).join('')}</select></div>
+      ` : ''}
+      <div class="form-group"><label>Case Title</label><input class="form-input" id="m-title" value="${c.title||''}" placeholder="e.g. Property Dispute vs. Builder"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Reference Number</label><input class="form-input" id="m-ref" value="${c.referenceNumber||''}" placeholder="e.g. CS/2026/0101"></div>
+        <div class="form-group"><label>Case Type</label><input class="form-input" id="m-caseType" value="${c.caseType||'Civil'}" placeholder="e.g. Civil, Commercial"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Court / Forum</label><input class="form-input" id="m-court" value="${c.court||''}" placeholder="e.g. High Court"></div>
+        <div class="form-group"><label>Assigned Lawyer</label><select class="form-input" id="m-lawyerId"><option value="">-- Choose Lawyer --</option>${lawyers.map(l=>`<option value="${l.id}" ${c.assignedLawyerId===l.id?'selected':''}>${l.fullName} (${l.firmName||'Firm'})</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Filing Date</label><input class="form-input" id="m-filing" type="date" value="${c.filingDate||''}"></div>
+        <div class="form-group"><label>Next Hearing Date</label><input class="form-input" id="m-hearing" type="date" value="${c.nextHearingDate||''}"></div>
+      </div>
+      <div class="form-group"><label>Description & Facts</label><textarea class="form-input" id="m-desc" placeholder="Details of the legal matter">${c.description||''}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCase(${isEdit?"'"+c.id+"'":"null"})">${isEdit?'Update Case':'Submit Case'}</button>
+      </div>`;
+  }
+
+  if (type === 'add-appointment') {
+    const clients = await api('/api/clients');
+    const users = await api('/api/users');
+    const lawyers = users.filter(u => u.isAssignable && u.approved);
+    const isClient = state.user.role === 'CLIENT';
+
+    content = `
+      <h2>Schedule Appointment / Hearing</h2>
+      <div id="modal-error"></div>
+      <div class="form-row">
+        ${!isClient ? `
+          <div class="form-group"><label>Client</label><select class="form-input" id="m-clientId">${clients.map(c=>`<option value="${c.id}">${c.fullName}</option>`).join('')}</select></div>
+        ` : `<input type="hidden" id="m-clientId" value="">`}
+        <div class="form-group" style="${isClient?'grid-column:1/-1':''}"><label>Select Lawyer</label><select class="form-input" id="m-lawyerId">${lawyers.map(l=>`<option value="${l.id}">${l.fullName} (${l.firmName||'Firm'})</option>`).join('')}</select></div>
+      </div>
+      <div class="form-group"><label>Title / Purpose</label><input class="form-input" id="m-title" placeholder="e.g. Legal Consultation or Evidence Discussion"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Appointment Type</label><select class="form-input" id="m-type"><option value="CONSULTATION">Consultation</option><option value="HEARING">Hearing</option><option value="FOLLOW_UP">Follow Up</option><option value="OTHER">Other</option></select></div>
+        <div class="form-group"><label>Location</label><input class="form-input" id="m-location" placeholder="e.g. Chamber / Online"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date & Time</label><input class="form-input" id="m-start" type="datetime-local"></div>
+        <div class="form-group"><label>End Date & Time</label><input class="form-input" id="m-end" type="datetime-local"></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea class="form-input" id="m-notes"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveAppointment()">Book Appointment</button>
+      </div>`;
+  }
+
+  if (type === 'add-user') {
+    content = `
+      <h2>Add User Account</h2>
+      <div id="modal-error"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Role</label><select class="form-input" id="m-role"><option value="LAWYER">Lawyer</option><option value="STAFF">Staff</option><option value="FIRM_ADMIN">Firm Admin</option></select></div>
+        <div class="form-group"><label>Full Name</label><input class="form-input" id="m-name"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email</label><input class="form-input" id="m-email" type="email"></div>
+        <div class="form-group"><label>Password (8+ chars)</label><input class="form-input" id="m-pass" type="password"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveUser()">Create User</button>
+      </div>`;
+  }
+
+  container.innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal glass-elevated">${content}</div>
+    </div>`;
+}
+
+function closeModal() { document.getElementById('modal-container').innerHTML = ''; }
+
+async function saveNewFirm() {
+  try {
+    await api('/api/register-firm', {
+      firmName: document.getElementById('mf-name').value,
+      specialization: document.getElementById('mf-spec').value,
+      firmEmail: document.getElementById('mf-femail').value,
+      phone: document.getElementById('mf-phone').value,
+      address: document.getElementById('mf-addr').value,
+      adminName: document.getElementById('mf-aname').value,
+      adminEmail: document.getElementById('mf-aemail').value,
+      password: document.getElementById('mf-pass').value
+    });
+    closeModal();
+    loadPage(state.page);
+  } catch(e) { document.getElementById('modal-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+async function updateFirm(id) {
+  try {
+    await api('/api/firms/update', {
+      id,
+      name: document.getElementById('ef-name').value,
+      specialization: document.getElementById('ef-spec').value,
+      email: document.getElementById('ef-email').value,
+      phone: document.getElementById('ef-phone').value,
+      address: document.getElementById('ef-address').value
+    });
+    closeModal();
+    loadPage(state.page);
+  } catch(e) { document.getElementById('modal-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+async function deleteFirm(id) {
+  if (!confirm('Are you sure you want to delete this law firm? This action cannot be undone.')) return;
+  try {
+    await api('/api/firms/delete', { id });
+    closeModal();
+    loadPage(state.page);
+  } catch(e) { alert(e.message); }
+}
+
+async function saveClient(id) {
+  const body = {
+    name: document.getElementById('m-name').value,
+    type: document.getElementById('m-type').value,
+    phone: document.getElementById('m-phone').value,
+    email: document.getElementById('m-email').value,
+    address: document.getElementById('m-address').value,
+    notes: document.getElementById('m-notes').value
+  };
+  try {
+    if (id) { body.id = id; await api('/api/clients/update', body); }
+    else { await api('/api/clients', body); }
+    closeModal(); loadPage(state.page);
+  } catch(e) { document.getElementById('modal-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+async function saveCase(id) {
+  const isClient = state.user.role === 'CLIENT';
+  const body = {
+    title: document.getElementById('m-title').value,
+    reference: document.getElementById('m-ref').value,
+    caseType: document.getElementById('m-caseType').value,
+    court: document.getElementById('m-court').value,
+    description: document.getElementById('m-desc').value,
+    lawyerId: document.getElementById('m-lawyerId').value,
+    filingDate: document.getElementById('m-filing').value,
+    nextHearingDate: document.getElementById('m-hearing').value
+  };
+  if (!isClient && document.getElementById('m-clientId')) {
+    body.clientId = document.getElementById('m-clientId').value;
+  }
+  try {
+    if (id) { body.id = id; await api('/api/cases/update', body); }
+    else { await api('/api/cases', body); }
+    closeModal(); loadPage(state.page);
+  } catch(e) { document.getElementById('modal-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+async function saveAppointment() {
+  const isClient = state.user.role === 'CLIENT';
+  const body = {
+    lawyerId: document.getElementById('m-lawyerId').value,
+    title: document.getElementById('m-title').value,
+    type: document.getElementById('m-type').value,
+    start: document.getElementById('m-start').value,
+    end: document.getElementById('m-end').value,
+    location: document.getElementById('m-location').value,
+    notes: document.getElementById('m-notes').value
+  };
+  if (!isClient && document.getElementById('m-clientId')) {
+    body.clientId = document.getElementById('m-clientId').value;
+  }
+  try {
+    await api('/api/appointments', body);
+    closeModal(); loadPage(state.page);
+  } catch(e) {
+    if (e.message && e.message.toLowerCase().includes('conflict')) {
+      if (confirm('Scheduling conflict detected for the selected lawyer. Do you want to override and schedule anyway?')) {
+        body.allowConflict = true;
+        await api('/api/appointments', body);
+        closeModal(); loadPage(state.page);
+      }
+    } else {
+      document.getElementById('modal-error').innerHTML = `<div class="error-msg">${e.message}</div>`;
+    }
+  }
+}
+
+async function saveUser() {
+  try {
+    await api('/api/users', {
+      role: document.getElementById('m-role').value,
+      name: document.getElementById('m-name').value,
+      email: document.getElementById('m-email').value,
+      password: document.getElementById('m-pass').value
+    });
+    closeModal(); loadPage(state.page);
+  } catch(e) { document.getElementById('modal-error').innerHTML = `<div class="error-msg">${e.message}</div>`; }
+}
+
+// ─── Helpers ───
+function statusBadge(s) {
+  if (!s) return 'neutral';
+  s = s.toUpperCase();
+  if (['OPEN','SCHEDULED','ACTIVE'].includes(s)) return 'info';
+  if (['CLOSED','COMPLETED','RESOLVED'].includes(s)) return 'success';
+  if (['ARCHIVED','CANCELLED','REJECTED'].includes(s)) return 'danger';
+  if (['PENDING','RESCHEDULED','IN_PROGRESS'].includes(s)) return 'warning';
+  return 'neutral';
+}
+
+function roleBadge(r) {
+  if (r === 'SUPER_ADMIN') return 'danger';
+  if (r === 'FIRM_ADMIN' || r === 'ADMINISTRATOR') return 'warning';
+  if (r === 'LAWYER') return 'info';
+  if (r === 'CLIENT') return 'success';
+  return 'neutral';
+}
+
+function formatDateTime(dt) {
+  if (!dt) return '-';
+  try {
+    const d = new Date(dt);
+    return d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  } catch(e) { return dt; }
+}
+
+// ─── Start Application ───
+boot();
+</script>
+</body>
+</html>
